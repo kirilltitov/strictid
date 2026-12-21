@@ -11,13 +11,25 @@ import (
 func ExampleNew() {
 	id, _ := strictid.New(1337, 42, "P")
 	fmt.Println(id)
+	// Output: P_zuYa75Z5
+}
+
+func ExampleNew_legacySeparator() {
+	// Identifiers issued before the format change pad the prefix zone: "P__zuYa75Z5".
+	id, _ := strictid.New(1337, 42, "P", strictid.WithSeparatorMode(strictid.Legacy))
+	fmt.Println(id)
 	// Output: P__zuYa75Z5
 }
 
 func ExampleParse() {
-	id, _ := strictid.Parse("P__zuYa75Z5")
-	fmt.Println(id.ShardNumber(), id.Identifier(), id.EntityKind())
-	// Output: 1337 42 P
+	// The default mode accepts both spellings and keeps the input as it was given.
+	modern, _ := strictid.Parse("P_zuYa75Z5")
+	legacy, _ := strictid.Parse("P__zuYa75Z5")
+	fmt.Println(modern.ShardNumber(), modern.Identifier(), modern.EntityKind())
+	fmt.Println(legacy, modern.Equal(legacy))
+	// Output:
+	// 1337 42 P
+	// P__zuYa75Z5 true
 }
 
 // Page is an example entity type for IDOf.
@@ -26,7 +38,7 @@ type Page struct{}
 func (Page) IDPrefix() string { return "P" }
 
 func ExampleIDOf() {
-	pageID, err := strictid.ParseIDOf[Page]("P__zuYa75Z5")
+	pageID, err := strictid.ParseIDOf[Page]("P_zuYa75Z5")
 	if err != nil {
 		fmt.Println("error:", err)
 		return
@@ -38,7 +50,7 @@ func ExampleIDOf() {
 	_, err = strictid.NewIDOf[Page](userID)
 	fmt.Println(errors.Is(err, strictid.ErrWrongIDPrefix))
 	// Output:
-	// P__zuYa75Z5
+	// P_zuYa75Z5
 	// true
 }
 

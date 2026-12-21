@@ -22,25 +22,29 @@ import (
 const DefaultExternalEntityKind = "_U"
 
 // NewExternalUUID wraps an external UUID losslessly using DefaultExternalEntityKind.
-func NewExternalUUID(u uuid.UUID) (ID, error) {
-	return NewExternalUUIDWithKind(u, DefaultExternalEntityKind)
+//
+// There is no separator mode to speak of here: an external prefix is two characters long, so
+// both formats render it with a single underscore. Only WithAlphabet matters.
+func NewExternalUUID(u uuid.UUID, opts ...Option) (ID, error) {
+	return NewExternalUUIDWithKind(u, DefaultExternalEntityKind, opts...)
 }
 
 // NewExternalUUIDWithKind wraps an external UUID using the given external prefix.
 //
 // entityKind must be the marker '_' followed by exactly one non-'_' character (for
 // example, "_U" or "_X").
-func NewExternalUUIDWithKind(u uuid.UUID, entityKind string) (ID, error) {
+func NewExternalUUIDWithKind(u uuid.UUID, entityKind string, opts ...Option) (ID, error) {
 	r := []rune(entityKind)
 	if len(r) != 2 || r[0] != '_' || r[1] == '_' {
 		return ID{}, ErrInvalidExternalEntityKind
 	}
-	return NewFromRawValues(pack(u), entityKind)
+	return NewFromRawValues(pack(u), entityKind, opts...)
 }
 
 // parseExternal parses an external ID. The prefix zone always occupies exactly PrefixSize
-// characters (entityKind + '_' padding), so the body starts at offset PrefixSize.
-func parseExternal(input string) (ID, error) {
+// characters (entityKind + '_' padding) in both formats, so the body starts at offset
+// PrefixSize whatever the separator mode.
+func parseExternal(input string, alphabet *Alphabet) (ID, error) {
 	runes := []rune(input)
 	if len(runes) < PrefixSize {
 		return ID{}, ErrInvalidInputStringSize
@@ -50,7 +54,7 @@ func parseExternal(input string) (ID, error) {
 	entityKind := strings.TrimRight(string(runes[:PrefixSize]), "_")
 
 	body := string(runes[PrefixSize:])
-	rawValues, err := decode(body)
+	rawValues, err := alphabet.decode(body)
 	if err != nil {
 		return ID{}, err
 	}

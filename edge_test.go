@@ -14,7 +14,7 @@ func TestNegativeRawValueRejected(t *testing.T) {
 
 func TestParseTooBigIdentifier(t *testing.T) {
 	// A body encoding identifier > MaxIdentifier (but within int64) must be rejected.
-	body, err := sqidsEncoder.Encode([]uint64{0, 0, uint64(MaxIdentifier) + 1})
+	body, err := defaultAlphabet.sqids.Encode([]uint64{0, 0, uint64(MaxIdentifier) + 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func TestParseExternalTooShort(t *testing.T) {
 
 func TestParseExternalEmptyKind(t *testing.T) {
 	// A prefix zone of only underscores → empty entityKind → ErrInvalidEntityPrefixLength.
-	body, err := sqidsEncoder.Encode([]uint64{1, 2, 3})
+	body, err := defaultAlphabet.sqids.Encode([]uint64{1, 2, 3})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestParseExternalEmptyKind(t *testing.T) {
 }
 
 func TestParseExternalWrongCount(t *testing.T) {
-	body, err := sqidsEncoder.Encode([]uint64{1, 2})
+	body, err := defaultAlphabet.sqids.Encode([]uint64{1, 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +52,7 @@ func TestParseExternalWrongCount(t *testing.T) {
 
 func TestParseNoUnderscore(t *testing.T) {
 	// A string with no underscores: body = whole string, entityKind = whole string (too long).
-	body, err := sqidsEncoder.Encode([]uint64{1, 2, 3})
+	body, err := defaultAlphabet.sqids.Encode([]uint64{1, 2, 3})
 	if err != nil {
 		t.Fatal(err)
 	}

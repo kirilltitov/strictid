@@ -9,7 +9,7 @@ package strictid
 //	type Page struct{}
 //	func (Page) IDPrefix() string { return "P" }
 //
-//	idOf, err := strictid.ParseIDOf[Page]("P__zuYa75Z5")
+//	idOf, err := strictid.ParseIDOf[Page]("P_zuYa75Z5")
 type IDPrefixable interface {
 	IDPrefix() string
 }
@@ -35,13 +35,16 @@ func NewIDOf[T IDPrefixable](base ID) (IDOf[T], error) {
 }
 
 // ParseIDOf parses a string into an ID and wraps it in IDOf[T].
-func ParseIDOf[T IDPrefixable](input string) (IDOf[T], error) {
-	base, err := Parse(input)
+func ParseIDOf[T IDPrefixable](input string, opts ...Option) (IDOf[T], error) {
+	base, err := Parse(input, opts...)
 	if err != nil {
 		return IDOf[T]{}, err
 	}
 	return NewIDOf[T](base)
 }
+
+// Equal reports whether both IDs are the same identifier, whatever their spelling.
+func (id IDOf[T]) Equal(other IDOf[T]) bool { return id.base.Equal(other.base) }
 
 // Base returns the wrapped ID.
 func (id IDOf[T]) Base() ID { return id.base }
