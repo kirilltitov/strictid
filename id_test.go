@@ -42,8 +42,12 @@ func TestSingleAndTwoCharEntityKind(t *testing.T) {
 
 func TestStringFormatPadding(t *testing.T) {
 	single, _ := New(0, 1, "P")
-	if !strings.HasPrefix(single.StringValue(), "P__") {
-		t.Errorf("single-char prefix: %q must start with P__", single.StringValue())
+	if !strings.HasPrefix(single.StringValue(), "P_") || strings.HasPrefix(single.StringValue(), "P__") {
+		t.Errorf("single-char prefix: %q must start with exactly one underscore", single.StringValue())
+	}
+	legacy, _ := New(0, 1, "P", WithSeparatorMode(Legacy))
+	if !strings.HasPrefix(legacy.StringValue(), "P__") {
+		t.Errorf("legacy single-char prefix: %q must start with P__", legacy.StringValue())
 	}
 	two, _ := New(0, 1, "PL")
 	if !strings.HasPrefix(two.StringValue(), "PL_") {
@@ -61,7 +65,7 @@ func TestMinStringLength(t *testing.T) {
 func TestValidAlphabetCharacters(t *testing.T) {
 	id, _ := New(1337, 99999, "H")
 	valid := make(map[rune]bool)
-	for _, r := range FullAlphabet {
+	for _, r := range AllowedSymbols[:62] + "_" {
 		valid[r] = true
 	}
 	for _, r := range id.StringValue() {
@@ -183,7 +187,7 @@ func TestParseErrorSqidsOverflow(t *testing.T) {
 
 func TestParseErrorWrongRawValuesCount(t *testing.T) {
 	// Encode 2 values instead of 3 and splice them in as the ID body.
-	twoValueEncoded, err := sqidsEncoder.Encode([]uint64{1337, 42})
+	twoValueEncoded, err := defaultAlphabet.sqids.Encode([]uint64{1337, 42})
 	if err != nil {
 		t.Fatal(err)
 	}
