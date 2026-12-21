@@ -27,7 +27,7 @@ func TestNewAlphabetValidation(t *testing.T) {
 	}
 	for _, c := range cases {
 		a, err := NewAlphabet(c.symbols)
-		if !errors.Is(err, c.want) && !(c.want == nil && err == nil) {
+		if !errors.Is(err, c.want) {
 			t.Errorf("%s: err = %v, want %v", c.name, err, c.want)
 		}
 		if err == nil && a.String() != c.symbols {
